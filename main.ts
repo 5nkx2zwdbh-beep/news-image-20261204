@@ -48,6 +48,11 @@ function assertCompletePng(buf: Buffer): { width: number; height: number } {
   if (buf.subarray(12, 16).toString('ascii') !== 'IHDR') {
     throw new Error('entry.png has no IHDR chunk first');
   }
+  // IHDR data is always 13 bytes; the width/height reads below at
+  // fixed offsets are only sound when that holds.
+  if (buf.readUInt32BE(8) !== 13) {
+    throw new Error('entry.png has an IHDR chunk of the wrong length');
+  }
   const width = buf.readUInt32BE(16);
   const height = buf.readUInt32BE(20);
   if (width > MAX_SIDE || height > MAX_SIDE) {
